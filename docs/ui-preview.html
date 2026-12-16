@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>步迹 StepMark · UI 设计稿 v1</title>
+<style>
+:root{
+  --brand:#3CE38B; --brand2:#2BB3FF; --warn:#FFB020; --danger:#FF5C7A;
+  --page:#06090D; --page-text:#E9EEF5; --page-muted:#8A96A8;
+  --bg:#0B0F14; --surface:#141A22; --surface2:#1C2530; --text:#F4F7FA; --muted:#8B96A8;
+  --line:rgba(255,255,255,.07); --track:rgba(255,255,255,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 20% -10%, rgba(60,227,139,.10), transparent 60%), var(--page);
+  color:var(--page-text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+figure{margin:0}
+.page{max-width:1600px;margin:0 auto;padding:44px clamp(18px,4vw,56px) 90px;}
+
+/* ---------- page header ---------- */
+.hero{max-width:860px;margin-bottom:10px}
+.kicker{font-size:11px;letter-spacing:.16em;color:var(--brand);font-weight:700;margin-bottom:12px}
+.hero h1{font-size:46px;line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+.hero h1 span{color:var(--page-muted);font-weight:600;font-size:22px;letter-spacing:0;margin-left:6px}
+.lede{margin:0 0 16px;color:#B6C2D2;font-size:15px;line-height:1.6}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.facts span{font-size:12px;color:#A7B4C6;border:1px solid rgba(255,255,255,.12);padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.03)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--page-muted);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:7px 10px;background:rgba(255,255,255,.02)}
+.swatch i{width:18px;height:18px;border-radius:6px;display:block}
+.swatch b{color:#E9EEF5;font-weight:600}
+.swatch em{font-style:normal;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;opacity:.8}
+
+.sec-title{display:flex;align-items:baseline;gap:12px;margin:42px 0 22px}
+.sec-title h2{font-size:20px;margin:0}
+.sec-title span{color:var(--page-muted);font-size:13px}
+
+/* ---------- devices ---------- */
+.devices{display:flex;flex-wrap:wrap;gap:46px 28px;justify-content:flex-start}
+.device-wrap{width:390px;flex:none}
+.device{
+  width:390px;height:844px;padding:10px;background:#05070a;border-radius:56px;position:relative;
+  box-shadow:0 0 0 2px #232a33,0 0 0 7px #0b0e13,0 40px 90px rgba(0,0,0,.65);
+}
+.caption{width:390px;margin-top:16px;font-size:13px;line-height:1.65;color:#9AA6B8}
+.caption b{color:#E9EEF5;display:block;font-size:14px;margin:2px 0 2px}
+.no{display:inline-block;font-size:11px;color:#04140c;background:var(--brand);border-radius:6px;padding:1px 6px;font-weight:700;font-family:ui-monospace,Menlo,monospace}
+
+/* ---------- screen shell ---------- */
+.screen{
+  width:100%;height:100%;border-radius:46px;overflow:hidden;background:var(--bg);color:var(--text);
+  display:flex;flex-direction:column;position:relative;font-size:14px;line-height:1.3;
+}
+.screen.light{--bg:#F2F5FA;--surface:#FFFFFF;--surface2:#EDF1F7;--text:#0E141B;--muted:#727E8E;--line:rgba(14,20,27,.07);--track:rgba(14,20,27,.10)}
+.status{height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 30px;font-size:14px;font-weight:600;position:relative;z-index:3;flex:none}
+.island{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:104px;height:30px;background:#000;border-radius:18px}
+.sicons{display:inline-flex;gap:6px;align-items:center}
+.body{padding:6px 18px 0;flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+.num{font-variant-numeric:tabular-nums;font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.micro{font-size:11px;color:var(--muted);letter-spacing:.02em}
+.sub{font-size:13px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px}
+.head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.eyebrow{font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.h2{font-size:24px;font-weight:700}
+.icon-btn{width:38px;height:38px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--text);position:relative;flex:none}
+.dot{position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.link{color:var(--brand);font-size:12px;font-weight:600}
+.pill{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:600}
+.pill.green{color:var(--brand);background:rgba(60,227,139,.12)}
+.pill.dim{color:var(--muted);background:var(--surface2);font-weight:500}
+.section-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:2px}
+.section-row span:first-child{font-size:13px;font-weight:600}
+
+/* buttons */
+.btn{font-family:inherit;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{flex:1;height:52px;border-radius:18px;background:linear-gradient(135deg,#3CE38B,#2BB3FF);color:#04140C;font-weight:700;font-size:16px;box-shadow:0 10px 24px rgba(43,179,255,.22)}
+.btn.ghost{width:112px;height:52px;border-radius:18px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:14px}
+.cta-row{display:flex;gap:10px;align-items:stretch}
+.mini-btn{height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(60,227,139,.4);background:rgba(60,227,139,.10);color:var(--brand);font-size:12px;font-weight:600;font-family:inherit;flex:none}
+.add-btn{height:34px;padding:0 12px;border-radius:999px;background:linear-gradient(135deg,#3CE38B,#2BB3FF);color:#04140C;font-weight:700;font-size:12px;display:flex;align-items:center;gap:4px;border:none;font-family:inherit;flex:none}
+
+/* ring */
+.ring-wrap{position:relative;display:grid;place-items:center}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ring-num{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.ring-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 16px 12px}
+.ring-stats{display:flex;width:100%;padding-top:4px}
+.ring-stats>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ring-stats>div+div{border-left:1px solid var(--line)}
+.ring-stats b{font-size:17px;font-weight:700}
+.ring-stats span{font-size:11px;color:var(--muted)}
+
+/* streak */
+.streak-card{padding:12px 14px}
+.streak-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.streak-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:5px}
+.streak-title b{font-size:16px;color:var(--brand)}
+.flame{font-size:14px}
+.week-dots{display:flex;justify-content:space-between}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--muted);width:30px}
+.wd i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;border:1px solid var(--line);color:var(--muted);font-weight:600}
+.wd.done i{background:rgba(60,227,139,.16);color:var(--brand);border-color:transparent}
+.wd.today i{background:linear-gradient(135deg,#3CE38B,#2BB3FF);color:#04140c;border-color:transparent}
+.wd.today{color:var(--text)}
+.wd.planned i{border-color:rgba(60,227,139,.45);color:var(--brand)}
+.wd.rest i{border-style:dashed;opacity:.6}
+
+/* plan card */
+.plan-card{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.plan-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.plan-row{display:flex;align-items:center;gap:10px}
+.type-icon{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:17px;line-height:1}
+.type-icon.orange{background:rgba(255,176,32,.14);color:#FFB020}
+.type-icon.green{background:rgba(60,227,139,.14);color:var(--brand)}
+.type-icon.blue{background:rgba(43,179,255,.14);color:var(--brand2)}
+.plan-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.plan-info b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-info span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* tabbar */
+.tabbar{flex:none;height:76px;display:flex;justify-content:space-around;align-items:flex-start;padding:10px 10px 0;border-top:1px solid var(--line);background:var(--bg)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--muted);width:64px;padding-top:4px}
+.tab.active{color:var(--brand)}
+
+/* live */
+.screen.live-screen{background:radial-gradient(600px 360px at 50% -4%, rgba(60,227,139,.16), transparent 70%), var(--bg)}
+.live-body{padding:4px 18px 18px;gap:10px}
+.live-top{display:flex;justify-content:space-between;align-items:center}
+.live-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px rgba(60,227,139,.18)}
+.timer-block{display:flex;flex-direction:column;align-items:center;gap:2px}
+.timer{font-size:44px;font-weight:700;letter-spacing:-.01em;line-height:1.05}
+.live-ring .ring-num{font-size:42px}
+.spark-row{display:flex;gap:10px}
+.spark-card{flex:1;padding:10px 12px;display:flex;flex-direction:column;gap:4px;border-radius:20px}
+.spark-val{display:flex;align-items:baseline;gap:3px}
+.spark-val b{font-size:24px;font-weight:700}
+.spark-val span{font-size:11px;color:var(--muted)}
+.spark-val em{margin-left:auto;font-style:normal;font-size:11px;color:var(--brand);font-weight:600}
+.spark{width:100%;height:30px;display:block;margin-top:2px}
+.mini-stats{display:flex;padding:10px 6px}
+.mini-stats>div{flex:1;display:flex;flex-direction:column;gap:2px;align-items:center}
+.mini-stats>div+div{border-left:1px solid var(--line)}
+.mini-stats span{font-size:11px;color:var(--muted)}
+.mini-stats b{font-size:19px;font-weight:700}
+.mini-stats small{font-size:10px;font-weight:500;color:var(--muted)}
+.tip{font-size:11px;background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.18);border-radius:14px;padding:8px 12px;text-align:center;color:#E7C27A}
+.controls{display:flex;justify-content:center;gap:56px;margin-top:auto;padding-top:4px}
+.ctrl{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.ctrl-btn{width:64px;height:64px;border-radius:50%;display:grid;place-items:center}
+.ctrl-btn.pause{background:linear-gradient(135deg,#3CE38B,#2BB3FF);color:#04140c;box-shadow:0 12px 28px rgba(43,179,255,.25)}
+.ctrl-btn.stop{background:rgba(255,92,122,.14);color:var(--danger);border:1px solid rgba(255,92,122,.35)}
+
+/* summary */
+.summary{padding-top:12px;gap:12px}
+.center{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.check-wrap{display:flex;justify-content:center;padding:2px 0 0}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result-card{padding:12px 14px;display:flex;flex-direction:column;gap:3px;border-radius:18px}
+.result-card span{font-size:11px;color:var(--muted)}
+.result-card b{font-size:20px;font-weight:700}
+.result-card small{font-size:10px;font-weight:500;color:var(--muted);margin-left:2px}
+.compare{font-size:12px;color:var(--brand);background:rgba(60,227,139,.08);border:1px solid rgba(60,227,139,.16);border-radius:14px;padding:9px 10px;text-align:center}
+.compare b{font-weight:700}
+
+/* plan page */
+.week-strip{display:flex;justify-content:space-between;padding:8px 6px}
+.ws-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:14px;font-size:10px;color:var(--muted)}
+.ws-day b{font-size:15px;color:var(--text);font-weight:600}
+.ws-day i{font-style:normal;font-size:10px;line-height:12px;height:12px}
+.ws-day.today{background:linear-gradient(160deg,rgba(60,227,139,.18),rgba(43,179,255,.10));border:1px solid rgba(60,227,139,.35)}
+.ws-day.done i{color:var(--brand)}
+.ws-day.planned i{color:var(--brand2)}
+.plan-item{padding:12px 14px;display:flex;flex-direction:column;gap:10px;border-radius:20px}
+.pi-top{display:flex;align-items:center;gap:10px}
+.pi-foot{display:flex;gap:6px}
+.switch{width:40px;height:24px;border-radius:12px;background:var(--track);position:relative;flex:none}
+.switch.on{background:linear-gradient(135deg,#3CE38B,#2BB3FF)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch.on::after{left:19px}
+.rate-card{padding:12px 14px;display:flex;flex-direction:column;gap:8px;border-radius:20px}
+.rate-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted)}
+.rate-top b{font-size:18px;color:var(--text)}
+.bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.bar i{display:block;width:86%;height:100%;background:linear-gradient(90deg,#3CE38B,#2BB3FF);border-radius:4px}
+
+/* sheet screen */
+.sheet-screen .body{opacity:.55;filter:blur(1.5px)}
+.backdrop{position:absolute;inset:0;background:rgba(3,6,10,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:30px 30px 0 0;border-top:1px solid var(--line);padding:8px 18px 26px;display:flex;flex-direction:column;gap:11px;z-index:2}
+.grabber{width:38px;height:4px;border-radius:2px;background:var(--track);margin:0 auto 4px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center}
+.sheet-head b{font-size:18px}
+.icon-btn.small{width:30px;height:30px;border-radius:10px}
+.field-label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em;margin-top:2px}
+.chips{display:flex;gap:8px}
+.chip{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 0;border-radius:16px;background:var(--surface2);color:var(--muted);font-size:11px;border:1px solid transparent}
+.chip em{font-style:normal;font-size:18px;line-height:1}
+.chip.active{border-color:rgba(60,227,139,.5);color:var(--text);background:rgba(60,227,139,.10)}
+.segmented{display:flex;background:var(--surface2);border-radius:14px;padding:3px}
+.segmented span{flex:1;text-align:center;padding:7px 0;font-size:12px;color:var(--muted);border-radius:11px}
+.segmented .on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.stepper{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-radius:18px}
+.stepper button{width:32px;height:32px;border-radius:50%;background:var(--surface2);border:none;color:var(--text);font-size:18px;line-height:1;font-family:inherit}
+.step-val{display:flex;align-items:baseline;gap:4px}
+.step-val b{font-size:24px;font-weight:700}
+.step-val span{font-size:12px;color:var(--muted)}
+.day-chips{display:flex;justify-content:space-between}
+.day-chips span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);color:var(--muted);font-size:12px;font-weight:600}
+.day-chips span.active{background:linear-gradient(135deg,#3CE38B,#2BB3FF);color:#04140c}
+.remind-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:18px}
+.remind-left{display:flex;flex-direction:column;gap:2px}
+.remind-left span{font-size:11px;color:var(--muted)}
+.remind-left b{font-size:16px}
+.btn.sheet-save{height:52px;border-radius:18px;font-size:16px}
+
+/* history */
+.summary3{display:flex;padding:12px 6px;border-radius:20px}
+.summary3>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.summary3>div+div{border-left:1px solid var(--line)}
+.summary3 b{font-size:20px;font-weight:700}
+.summary3 b span{font-size:10px;font-weight:500;color:var(--muted);margin-left:1px}
+.summary3>div>span{font-size:10px;color:var(--muted)}
+.calendar{padding:10px 12px 12px;border-radius:22px}
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:10px;color:var(--muted);margin-bottom:4px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px 0}
+.d{height:25px;display:grid;place-items:center;font-size:12px;border-radius:9px;font-variant-numeric:tabular-nums}
+.d.off{color:var(--muted);opacity:.35}
+.d.l1{background:rgba(60,227,139,.12)}
+.d.l2{background:rgba(60,227,139,.22)}
+.d.l3{background:rgba(60,227,139,.34)}
+.d.l4{background:linear-gradient(135deg,rgba(60,227,139,.55),rgba(43,179,255,.45));color:#04140c;font-weight:700}
+.d.today{box-shadow:inset 0 0 0 1.5px var(--brand);font-weight:700;color:var(--brand)}
+.rec-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px}
+.date-badge{width:38px;height:38px;border-radius:12px;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:1px;flex:none}
+.date-badge b{font-size:15px}
+.date-badge span{font-size:9px;color:var(--muted)}
+.chev{color:var(--muted);flex:none}
+
+/* settings */
+.list{padding:3px 14px;border-radius:20px}
+.li{display:flex;justify-content:space-between;align-items:center;height:40px;font-size:13px;border-bottom:1px solid var(--line)}
+.list .li:last-child{border-bottom:none}
+.li b{font-weight:500;color:var(--muted);font-size:12px;display:flex;align-items:center;gap:2px}
+.li b.ok{color:var(--brand);font-weight:600}
+.profile{display:flex;align-items:center;gap:12px;padding:14px;border-radius:22px}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#3CE38B,#2BB3FF);color:#04140c;font-weight:800;font-size:18px;display:grid;place-items:center;flex:none}
+
+/* v1.1 达标自动打卡 + 加练奖励 */
+.sheet-hint{font-size:11px;color:var(--muted);text-align:center}
+.ring-check{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3CE38B,#2BB3FF);color:#04140C;display:grid;place-items:center;font-size:21px;font-weight:800;line-height:1;margin-bottom:2px}
+.achieve-banner{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:linear-gradient(135deg,rgba(60,227,139,.16),rgba(43,179,255,.10));border:1px solid rgba(60,227,139,.32)}
+.ab-icon{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#04140C;display:grid;place-items:center;font-weight:800;flex:none;font-size:17px}
+.ab-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.ab-text b{font-size:13px;font-weight:700}
+.ab-text span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reward-card{padding:10px 12px;display:flex;flex-direction:column;gap:8px;border-radius:18px}
+.reward-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:600}
+.reward-top .micro{font-weight:400}
+.reward-pips{display:flex;align-items:center;gap:6px}
+.reward-pips i{width:16px;height:16px;border-radius:50%;background:var(--track);display:block}
+.reward-pips i.on{background:linear-gradient(135deg,#3CE38B,#2BB3FF)}
+.reward-pips span{margin-left:auto;font-size:11px;color:var(--muted)}
+.reward-pips span b{color:var(--brand);font-weight:700}
+
+.foot{margin-top:52px;color:#65707F;font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hero">
+  <div class="kicker">STEPMARK · UI DESIGN v1 · 2026-12-16</div>
+  <h1>步迹 <span>StepMark</span></h1>
+  <p class="lede">打卡锻炼 iPhone App（SwiftUI）。每日目标进度、实时步幅 / 步频 / 配速、锻炼计划与每日提醒，全部一屏可达。<b style="color:#3CE38B">达到目标自动打卡，继续练可得加练奖励。</b>本页为 1:1 逻辑尺寸静态设计稿，待拍板后进入 IPA 构建。</p>
+  <div class="facts">
+    <span>iOS 16+</span><span>SwiftUI</span><span>CoreMotion 计步</span><span>CMPedometer 实时数据</span><span>本地通知</span><span>深色 + 浅色</span><span>纯本地存储</span><span>达标自动打卡</span><span>加练奖励</span>
+  </div>
+  <div class="swatches">
+    <div class="swatch"><i style="background:#3CE38B"></i><b>品牌绿</b><em>#3CE38B</em></div>
+    <div class="swatch"><i style="background:#2BB3FF"></i><b>天空蓝</b><em>#2BB3FF</em></div>
+    <div class="swatch"><i style="background:#0B0F14"></i><b>深色底</b><em>#0B0F14</em></div>
+    <div class="swatch"><i style="background:#141A22"></i><b>卡片</b><em>#141A22</em></div>
+    <div class="swatch"><i style="background:#FFB020"></i><b>预警橙</b><em>#FFB020</em></div>
+    <div class="swatch"><i style="background:#FF5C7A"></i><b>结束红</b><em>#FF5C7A</em></div>
+    <div class="swatch"><i style="background:#F2F5FA"></i><b>浅色底</b><em>#F2F5FA</em></div>
+  </div>
+</header>
+
+<div class="sec-title"><h2>画面总览</h2><span>9 个画面 · 390 × 844 逻辑尺寸 · 深色主视觉，末屏为浅色参考</span></div>
+
+<div class="devices">
+
+<!-- ============ 01 今日 ============ -->
+<figure class="device-wrap">
+<div class="device"><div class="screen">
+  <div class="status">
+    <span>9:41</span><div class="island"></div>
+    <span class="sicons">
+      <svg width="17" height="11" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".6" fill="currentColor"/><rect x="5" y="6" width="3" height="6" rx=".6" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".6" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".6" fill="currentColor"/></svg>
+      <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.2 9.2 0 0 1 13 0"/><path d="M4 6.8a5.6 5.6 0 0 1 8 0"/><circle cx="8" cy="10.2" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 26 12"><rect x=".8" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="2.6" y="2.8" width="16" height="6.4" rx="1.6" fill="currentColor"/><rect x="23" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+  <div class="body">
+    <div class="head-row">
+      <div>
+        <div class="eyebrow">12月16日 · 周三</div>
+        <div class="h1">今天也要动起来</div>
+      </div>
+      <div class="icon-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
+        <i class="dot"></i>
+      </div>
+    </div>
+
+    <div class="card ring-card">
+      <div class="ring-wrap">
+        <svg width="188" height="188" viewBox="0 0 200 200">
+          <defs><linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3CE38B"/><stop offset="1" stop-color="#2BB3FF"/></linearGradient></defs>
+          <circle cx="100" cy="100" r="86" fill="none" stroke="var(--track)" stroke-width="14"/>
+          <circle cx="100" cy="100" r="86" fill="none" stroke="url(#ring-grad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="540.4" stroke-dashoffset="118.9" transform="rotate(-90 100 100)"/>
+        </svg>
+        <div class="ring-center">
+          <div class="num ring-num">6,482</div>
+          <div class="micro">步 · 目标 8,000</div>
+        </div>
+      </div>
+      <div class="ring-stats">
+        <div><b class="num">4.62</b><span>km 距离</span></div>
+        <div><b class="num">42</b><span>min 时长</span></div>
+        <div><b class="num">268</b><span>kcal 消耗</span></div>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <button class="btn primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+        开始锻炼
+      </button>
+      <button class="btn ghost">快速打卡</button>
+    </div>
+
+    <div class="card streak-card">
+      <div class="streak-top">
+        <div class="streak-title"><span class="flame">🔥</span> 连续打卡 <b class="num">12</b> 天</div>
+        <span class="pill green">本周 4/5</span>
+      </div>
+      <div class="week-dots">
+        <div class="wd done"><i>✓</i><span>一</span></div>
+        <div class="wd done"><i>✓</i><span>二</span></div>
+        <div class="wd today"><i>今</i><span>三</span></div>
+        <div class="wd planned"><i>●</i><span>四</span></div>
+        <div class="wd planned"><i>●</i><span>五</span></div>
+        <div class="wd planned"><i>●</i><span>六</span></div>
+        <div class="wd rest"><i></i><span>日</span></div>
+      </div>
+    </div>
+
+    <div class="card plan-card">
+      <div class="plan-head"><span>今日计划</span><span class="link">编辑</span></div>
+      <div class="plan-row">
+        <div class="type-icon orange">🏃</div>
+        <div class="plan-info"><b>慢跑 30 分钟</b><span>达标自动打卡 · 19:00 提醒</span></div>
+        <button class="mini-btn">去开练</button>
+      </div>
+    </div>
+  </div>
+  <nav class="tabbar">
+    <div class="tab active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10.2V20h12v-9.8"/></svg><span>今日</span></div>
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>计划</span></div>
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V12M10.5 20V6M16 20v-9M21 20H3"/></svg><span>记录</span></div>
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c0-4 3.4-6 7.5-6s7.5 2 7.5 6"/></svg><span>我的</span></div>
+  </nav>
+</div></div>
+<div class="caption"><span class="no">01</span><b>今日 Today</b>每日目标环 + 一键开练 / 快速打卡 + 连续打卡与本周状态 + 今日计划入口。</div>
+</figure>
+
+<!-- ============ 02 运动中 ============ -->
+<figure class="device-wrap">
+<div class="device"><div class="screen live-screen">
+  <div class="status">
+    <span>9:41</span><div class="island"></div>
+    <span class="sicons">
+      <svg width="17" height="11" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".6" fill="currentColor"/><rect x="5" y="6" width="3" height="6" rx=".6" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".6" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".6" fill="currentColor"/></svg>
+      <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.2 9.2 0 0 1 13 0"/><path d="M4 6.8a5.6 5.6 0 0 1 8 0"/><circle cx="8" cy="10.2" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 26 12"><rect x=".8" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="2.6" y="2.8" width="16" height="6.4" rx="1.6" fill="currentColor"/><rect x="23" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+  <div class="body live-body">
+    <div class="live-top">
+      <div class="icon-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="live-title"><i class="pulse"></i>慢跑中</div>
+      <div class="icon-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></div>
+    </div>
+
+    <div class="timer-block">
+      <div class="micro">已运动时间</div>
+      <div class="num timer">00:12:36</div>
+    </div>
+
+    <div class="ring-wrap live-ring">
+      <svg width="196" height="196" viewBox="0 0 200 200">
+        <defs><linearGradient id="ring-grad-live" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3CE38B"/><stop offset="1" stop-color="#2BB3FF"/></linearGradient></defs>
+        <circle cx="100" cy="100" r="86" fill="none" stroke="var(--track)" stroke-width="12"/>
+        <circle cx="100" cy="100" r="86" fill="none" stroke="url(#ring-grad-live)" stroke-width="12" stroke-linecap="round" stroke-dasharray="540.4" stroke-dashoffset="194.5" transform="rotate(-90 100 100)"/>
+      </svg>
+      <div class="ring-center">
+        <div class="micro">实时配速</div>
+        <div class="num ring-num">6'12"</div>
+        <div class="micro">/km</div>
+      </div>
+    </div>
+
+    <div class="spark-row">
+      <div class="card spark-card">
+        <div class="micro">实时步幅</div>
+        <div class="spark-val"><b class="num">78</b><span>cm</span><em>+3</em></div>
+        <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none"><polyline points="0,26 12,24 24,25 36,20 48,22 60,16 72,18 84,12 96,14 108,8 120,10" fill="none" stroke="#3CE38B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="card spark-card">
+        <div class="micro">实时步频</div>
+        <div class="spark-val"><b class="num">172</b><span>步/分</span><em>+4</em></div>
+        <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none"><polyline points="0,28 12,25 24,26 36,22 48,23 60,18 72,20 84,15 96,17 108,10 120,12" fill="none" stroke="#2BB3FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+
+    <div class="card mini-stats">
+      <div><span>距离</span><b class="num">1.24<small> km</small></b></div>
+      <div><span>步数</span><b class="num">2,140</b></div>
+      <div><span>消耗</span><b class="num">96<small> kcal</small></b></div>
+    </div>
+
+    <div class="tip">💡 步幅稳定在 75 cm 以上，燃脂更高效</div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <div class="ctrl-btn pause"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.4"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4"/></svg></div>
+        <span>暂停</span>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-btn stop"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="4"/></svg></div>
+        <span>长按结束</span>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div class="caption"><span class="no">02</span><b>运动中 Live</b>全屏深色，实时步幅 / 步频（5 秒滑动窗口 + 迷你曲线）、配速环、计时与三栏汇总；长按 0.8s 结束防误触。达标后自动切换 02B 状态。</div>
+</figure>
+
+<!-- ============ 02B 运动中 · 达标自动打卡 ============ -->
+<figure class="device-wrap">
+<div class="device"><div class="screen live-screen">
+  <div class="status">
+    <span>9:41</span><div class="island"></div>
+    <span class="sicons">
+      <svg width="17" height="11" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".6" fill="currentColor"/><rect x="5" y="6" width="3" height="6" rx=".6" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".6" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".6" fill="currentColor"/></svg>
+      <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.2 9.2 0 0 1 13 0"/><path d="M4 6.8a5.6 5.6 0 0 1 8 0"/><circle cx="8" cy="10.2" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 26 12"><rect x=".8" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="2.6" y="2.8" width="16" height="6.4" rx="1.6" fill="currentColor"/><rect x="23" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+  <div class="body live-body" style="gap:8px">
+    <div class="live-top">
+      <div class="icon-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="live-title"><i class="pulse"></i>加练中</div>
+      <div class="icon-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></div>
+    </div>
+
+    <div class="timer-block">
+      <div class="micro">已运动时间 · 慢跑 30 分钟目标已达成</div>
+      <div class="num timer" style="font-size:38px">00:40:05</div>
+    </div>
+
+    <div class="ring-wrap">
+      <svg width="176" height="176" viewBox="0 0 200 200">
+        <defs><linearGradient id="ring-grad-done" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3CE38B"/><stop offset="1" stop-color="#2BB3FF"/></linearGradient></defs>
+        <circle cx="100" cy="100" r="86" fill="none" stroke="var(--track)" stroke-width="12"/>
+        <circle cx="100" cy="100" r="86" fill="none" stroke="url(#ring-grad-done)" stroke-width="12" stroke-linecap="round" stroke-dasharray="540.4" stroke-dashoffset="0" transform="rotate(-90 100 100)"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-check">✓</div>
+        <div class="num" style="font-size:24px;font-weight:700">已达标</div>
+        <div class="micro">自动打卡成功</div>
+      </div>
+    </div>
+
+    <div class="achieve-banner">
+      <div class="ab-icon">✓</div>
+      <div class="ab-text"><b>打卡成功！基础奖励 +10 能量</b><span>慢跑 30 分钟目标已达成 · 继续练可拿加练奖励</span></div>
+    </div>
+
+    <div class="spark-row">
+      <div class="card spark-card" style="padding:8px 12px">
+        <div class="micro">实时步幅</div>
+        <div class="spark-val"><b class="num">78</b><span>cm</span><em>+2</em></div>
+        <svg class="spark" style="height:22px" viewBox="0 0 120 36" preserveAspectRatio="none"><polyline points="0,24 12,22 24,25 36,19 48,21 60,17 72,19 84,13 96,15 108,9 120,11" fill="none" stroke="#3CE38B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="card spark-card" style="padding:8px 12px">
+        <div class="micro">实时步频</div>
+        <div class="spark-val"><b class="num">170</b><span>步/分</span><em>+2</em></div>
+        <svg class="spark" style="height:22px" viewBox="0 0 120 36" preserveAspectRatio="none"><polyline points="0,27 12,24 24,26 36,21 48,24 60,19 72,21 84,16 96,18 108,12 120,14" fill="none" stroke="#2BB3FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+
+    <div class="card reward-card">
+      <div class="reward-top"><span>加练奖励 <span class="pill green" style="margin-left:4px">2/3</span></span><span class="micro">每多练 5 分钟 +5 能量</span></div>
+      <div class="reward-pips"><i class="on"></i><i class="on"></i><i></i><span>再练 <b class="num">4:55</b> 得 +5</span></div>
+    </div>
+
+    <div class="card mini-stats">
+      <div><span>距离</span><b class="num">5.33<small> km</small></b></div>
+      <div><span>步数</span><b class="num">6,830</b></div>
+      <div><span>消耗</span><b class="num">318<small> kcal</small></b></div>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <div class="ctrl-btn pause"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.4"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4"/></svg></div>
+        <span>暂停</span>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-btn stop"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="4"/></svg></div>
+        <span>长按结束</span>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div class="caption"><span class="no">02B</span><b>运动中 · 达标自动打卡（v1.1 新增）</b>到达目标瞬间：自动打卡 + 基础奖励，不打断运动；环切换为「已达标 / 加练中」，继续练按每 5 分钟 +5 能量累计（单日上限 3 次），进度点实时提示还差多久。</div>
+</figure>
+
+<!-- ============ 03 结算 ============ -->
+<figure class="device-wrap">
+<div class="device"><div class="screen">
+  <div class="status">
+    <span>9:41</span><div class="island"></div>
+    <span class="sicons">
+      <svg width="17" height="11" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".6" fill="currentColor"/><rect x="5" y="6" width="3" height="6" rx=".6" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".6" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".6" fill="currentColor"/></svg>
+      <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.2 9.2 0 0 1 13 0"/><path d="M4 6.8a5.6 5.6 0 0 1 8 0"/><circle cx="8" cy="10.2" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 26 12"><rect x=".8" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="2.6" y="2.8" width="16" height="6.4" rx="1.6" fill="currentColor"/><rect x="23" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+  <div class="body summary">
+    <div class="head-row">
+      <div class="eyebrow">12月16日 · 20:14</div>
+      <div class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+    </div>
+
+    <div class="check-wrap">
+      <svg width="104" height="104" viewBox="0 0 104 104">
+        <defs><linearGradient id="check-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3CE38B"/><stop offset="1" stop-color="#2BB3FF"/></linearGradient></defs>
+        <circle cx="52" cy="52" r="48" fill="none" stroke="rgba(60,227,139,.16)" stroke-width="6"/>
+        <circle cx="52" cy="52" r="48" fill="none" stroke="url(#check-grad)" stroke-width="6" stroke-linecap="round" stroke-dasharray="301.6" transform="rotate(-90 52 52)"/>
+        <path d="M32 53 l14 14 l26 -28" fill="none" stroke="#3CE38B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="center">
+      <div class="h2">打卡成功！</div>
+      <div class="sub">慢跑 · 46 分 10 秒 · <span style="color:#3CE38B">已自动打卡</span></div>
+    </div>
+
+    <div class="result-grid">
+      <div class="card result-card"><span>总时长</span><b class="num">46:10</b></div>
+      <div class="card result-card"><span>步数</span><b class="num">7,850</b></div>
+      <div class="card result-card"><span>距离</span><b class="num">6.13<small>km</small></b></div>
+      <div class="card result-card"><span>平均步幅</span><b class="num">78<small>cm</small></b></div>
+      <div class="card result-card"><span>平均步频</span><b class="num">170<small>步/分</small></b></div>
+      <div class="card result-card"><span>消耗</span><b class="num">366<small>kcal</small></b></div>
+    </div>
+
+    <div class="compare">↗ 比上次多跑了 <b>680 m</b> · 最佳步幅 <b>81 cm</b></div>
+
+    <div class="card reward-card">
+      <div class="reward-top"><span>本次奖励</span><span class="pill green">自动打卡</span></div>
+      <div class="reward-pips"><i class="on"></i><i class="on"></i><i class="on"></i><span>基础 +10 · 加练 +15 = <b>+25 能量</b></span></div>
+    </div>
+
+    <div class="cta-row" style="margin-top:auto">
+      <button class="btn ghost" style="width:104px">分享</button>
+      <button class="btn primary">完成</button>
+    </div>
+  </div>
+</div></div>
+<div class="caption"><span class="no">03</span><b>结算 Summary</b>对勾动画 + 6 项数据卡 + 对比上次 + 奖励明细（自动打卡 +10 / 加练 +15，超目标部分满 5 分钟发一档、封顶 3 档）；来自计划时自动打勾今日计划，写入记录。</div>
+</figure>
+
+<!-- ============ 04 计划 ============ -->
+<figure class="device-wrap">
+<div class="device"><div class="screen">
+  <div class="status">
+    <span>9:41</span><div class="island"></div>
+    <span class="sicons">
+      <svg width="17" height="11" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".6" fill="currentColor"/><rect x="5" y="6" width="3" height="6" rx=".6" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".6" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".6" fill="currentColor"/></svg>
+      <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.2 9.2 0 0 1 13 0"/><path d="M4 6.8a5.6 5.6 0 0 1 8 0"/><circle cx="8" cy="10.2" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 26 12"><rect x=".8" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="2.6" y="2.8" width="16" height="6.4" rx="1.6" fill="currentColor"/><rect x="23" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+  <div class="body">
+    <div class="head-row">
+      <div>
+        <div class="eyebrow">12月14日 – 12月20日</div>
+        <div class="h1">锻炼计划</div>
+      </div>
+      <button class="add-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新建</button>
+    </div>
+
+    <div class="card week-strip">
+      <div class="ws-day done"><span>一</span><b class="num">14</b><i>✓</i></div>
+      <div class="ws-day done"><span>二</span><b class="num">15</b><i>✓</i></div>
+      <div class="ws-day today"><span>三</span><b class="num">16</b><i>●</i></div>
+      <div class="ws-day planned"><span>四</span><b class="num">17</b><i>●</i></div>
+      <div class="ws-day planned"><span>五</span><b class="num">18</b><i>●</i></div>
+      <div class="ws-day planned"><span>六</span><b class="num">19</b><i>●</i></div>
+      <div class="ws-day"><span>日</span><b class="num">20</b><i></i></div>
+    </div>
+
+    <div class="section-row"><span>每周计划</span><span class="link">共 3 项</span></div>
+
+    <div class="card plan-item">
+      <div class="pi-top">
+        <div class="type-icon orange">🏃</div>
+        <div class="plan-info"><b>慢跑</b><span>每周一、三、五 · 19:00 提醒</span></div>
+        <div class="switch on"></div>
+      </div>
+      <div class="pi-foot"><span class="pill dim">目标 30 分钟</span><span class="pill dim">达标自动打卡</span></div>
+    </div>
+
+    <div class="card plan-item">
+      <div class="pi-top">
+        <div class="type-icon green">🚶</div>
+        <div class="plan-info"><b>快走</b><span>每周二、四 · 20:00 提醒</span></div>
+        <div class="switch on"></div>
+      </div>
+      <div class="pi-foot"><span class="pill dim">目标 6,000 步</span><span class="pill dim">达标自动打卡</span></div>
+    </div>
+
+    <div class="card plan-item">
+      <div class="pi-top">
+        <div class="type-icon blue">👣</div>
+        <div class="plan-info"><b>周末步行</b><span>每周六 · 09:00 提醒</span></div>
+        <div class="switch on"></div>
+      </div>
+      <div class="pi-foot"><span class="pill dim">目标 10,000 步</span><span class="pill dim">达标自动打卡</span></div>
+    </div>
+
+    <div class="card rate-card">
+      <div class="rate-top"><span>本月按计划完成率</span><b class="num">86%</b></div>
+      <div class="bar"><i></i></div>
+    </div>
+  </div>
+  <nav class="tabbar">
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10.2V20h12v-9.8"/></svg><span>今日</span></div>
+    <div class="tab active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>计划</span></div>
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V12M10.5 20V6M16 20v-9M21 20H3"/></svg><span>记录</span></div>
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c0-4 3.4-6 7.5-6s7.5 2 7.5 6"/></svg><span>我的</span></div>
+  </nav>
+</div></div>
+<div class="caption"><span class="no">04</span><b>计划 Plan</b>周日历条（完成 / 今天 / 计划 / 休息）+ 每周计划项开关 + 月度完成率；「新建」进入 sheet。</div>
+</figure>
+
+<!-- ============ 05 新建计划 ============ -->
+<figure class="device-wrap">
+<div class="device"><div class="screen sheet-screen">
+  <div class="status">
+    <span>9:41</span><div class="island"></div>
+    <span class="sicons">
+      <svg width="17" height="11" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".6" fill="currentColor"/><rect x="5" y="6" width="3" height="6" rx=".6" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".6" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".6" fill="currentColor"/></svg>
+      <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.2 9.2 0 0 1 13 0"/><path d="M4 6.8a5.6 5.6 0 0 1 8 0"/><circle cx="8" cy="10.2" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 26 12"><rect x=".8" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="2.6" y="2.8" width="16" height="6.4" rx="1.6" fill="currentColor"/><rect x="23" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+
+  <div class="body">
+    <div class="head-row">
+      <div><div class="eyebrow">12月14日 – 12月20日</div><div class="h1">锻炼计划</div></div>
+      <button class="add-btn">新建</button>
+    </div>
+    <div class="card week-strip">
+      <div class="ws-day done"><span>一</span><b class="num">14</b><i>✓</i></div>
+      <div class="ws-day done"><span>二</span><b class="num">15</b><i>✓</i></div>
+      <div class="ws-day today"><span>三</span><b class="num">16</b><i>●</i></div>
+      <div class="ws-day planned"><span>四</span><b class="num">17</b><i>●</i></div>
+      <div class="ws-day planned"><span>五</span><b class="num">18</b><i>●</i></div>
+      <div class="ws-day planned"><span>六</span><b class="num">19</b><i>●</i></div>
+      <div class="ws-day"><span>日</span><b class="num">20</b><i></i></div>
+    </div>
+    <div class="card plan-item">
+      <div class="pi-top">
+        <div class="type-icon orange">🏃</div>
+        <div class="plan-info"><b>慢跑</b><span>每周一、三、五 · 19:00 提醒</span></div>
+        <div class="switch on"></div>
+      </div>
+      <div class="pi-foot"><span class="pill dim">目标 30 分钟</span></div>
+    </div>
+    <div class="card plan-item">
+      <div class="pi-top">
+        <div class="type-icon green">🚶</div>
+        <div class="plan-info"><b>快走</b><span>每周二、四 · 20:00 提醒</span></div>
+        <div class="switch on"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="backdrop"></div>
+
+  <div class="sheet">
+    <div class="grabber"></div>
+    <div class="sheet-head">
+      <b>新建计划</b>
+      <div class="icon-btn small"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+    </div>
+
+    <div class="field-label">运动类型</div>
+    <div class="chips">
+      <div class="chip"><em>👣</em>步行</div>
+      <div class="chip"><em>🚶</em>快走</div>
+      <div class="chip active"><em>🏃</em>慢跑</div>
+      <div class="chip"><em>🚴</em>骑行</div>
+    </div>
+
+    <div class="field-label">目标</div>
+    <div class="segmented"><span>时长</span><span class="on">步数</span><span>距离</span></div>
+    <div class="card stepper">
+      <button type="button">−</button>
+      <div class="step-val"><b class="num">3,000</b><span>步</span></div>
+      <button type="button">+</button>
+    </div>
+
+    <div class="field-label">重复</div>
+    <div class="day-chips">
+      <span class="active">一</span><span>二</span><span class="active">三</span><span>四</span><span class="active">五</span><span>六</span><span>日</span>
+    </div>
+
+    <div class="card remind-row">
+      <div class="remind-left"><span>提醒我</span><b class="num">19:00</b></div>
+      <div class="switch on"></div>
+    </div>
+
+    <div class="sheet-hint">达到目标自动打卡 · 继续练可得加练奖励</div>
+
+    <button class="btn primary sheet-save">保存计划</button>
+  </div>
+</div></div>
+<div class="caption"><span class="no">05</span><b>新建计划 Sheet</b>类型四选一、目标分段（时长 / 步数 / 距离）+ 步进器、周几多选、提醒开关与时间；保存时申请通知权限并重建提醒。</div>
+</figure>
+
+<!-- ============ 06 记录 ============ -->
+<figure class="device-wrap">
+<div class="device"><div class="screen">
+  <div class="status">
+    <span>9:41</span><div class="island"></div>
+    <span class="sicons">
+      <svg width="17" height="11" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".6" fill="currentColor"/><rect x="5" y="6" width="3" height="6" rx=".6" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".6" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".6" fill="currentColor"/></svg>
+      <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.2 9.2 0 0 1 13 0"/><path d="M4 6.8a5.6 5.6 0 0 1 8 0"/><circle cx="8" cy="10.2" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 26 12"><rect x=".8" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="2.6" y="2.8" width="16" height="6.4" rx="1.6" fill="currentColor"/><rect x="23" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+  <div class="body">
+    <div class="head-row">
+      <div>
+        <div class="eyebrow">2026年12月</div>
+        <div class="h1">锻炼记录</div>
+      </div>
+      <div class="icon-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></div>
+    </div>
+
+    <div class="card summary3">
+      <div><b class="num">14<span>天</span></b><span>本月打卡</span></div>
+      <div><b class="num">12<span>天</span></b><span>连续打卡</span></div>
+      <div><b class="num">86.4<span>km</span></b><span>累计里程</span></div>
+    </div>
+
+    <div class="card calendar">
+      <div class="cal-head"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="cal-grid">
+        <span class="d off">30</span><span class="d l2">1</span><span class="d l1">2</span><span class="d l2">3</span><span class="d l3">4</span><span class="d l2">5</span><span class="d">6</span>
+        <span class="d l2">7</span><span class="d l1">8</span><span class="d l3">9</span><span class="d l2">10</span><span class="d l1">11</span><span class="d l3">12</span><span class="d l2">13</span>
+        <span class="d l3">14</span><span class="d l2">15</span><span class="d today">16</span><span class="d">17</span><span class="d">18</span><span class="d">19</span><span class="d">20</span>
+        <span class="d">21</span><span class="d">22</span><span class="d">23</span><span class="d">24</span><span class="d">25</span><span class="d">26</span><span class="d">27</span>
+        <span class="d">28</span><span class="d">29</span><span class="d">30</span><span class="d">31</span><span class="d off">1</span><span class="d off">2</span><span class="d off">3</span>
+      </div>
+    </div>
+
+    <div class="section-row"><span>最近记录</span><span class="link">查看全部</span></div>
+
+    <div class="card rec-row">
+      <div class="date-badge"><b class="num">16</b><span>周三</span></div>
+      <div class="type-icon orange">🏃</div>
+      <div class="plan-info"><b>慢跑 · 32 分钟</b><span>2.41 km · 步幅 78 cm · 步频 168</span></div>
+      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </div>
+    <div class="card rec-row">
+      <div class="date-badge"><b class="num">15</b><span>周二</span></div>
+      <div class="type-icon green">🚶</div>
+      <div class="plan-info"><b>快走 · 22 分钟</b><span>1.86 km · 步幅 72 cm · 步频 128</span></div>
+      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </div>
+    <div class="card rec-row">
+      <div class="date-badge"><b class="num">14</b><span>周一</span></div>
+      <div class="type-icon orange">🏃</div>
+      <div class="plan-info"><b>慢跑 · 35 分钟</b><span>2.68 km · 步幅 79 cm · 步频 170</span></div>
+      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </div>
+    <div class="card rec-row">
+      <div class="date-badge"><b class="num">13</b><span>周日</span></div>
+      <div class="type-icon blue">👣</div>
+      <div class="plan-info"><b>步行 · 45 分钟</b><span>3.12 km · 步幅 70 cm · 步频 122</span></div>
+      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </div>
+  </div>
+  <nav class="tabbar">
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10.2V20h12v-9.8"/></svg><span>今日</span></div>
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>计划</span></div>
+    <div class="tab active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V12M10.5 20V6M16 20v-9M21 20H3"/></svg><span>记录</span></div>
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c0-4 3.4-6 7.5-6s7.5 2 7.5 6"/></svg><span>我的</span></div>
+  </nav>
+</div></div>
+<div class="caption"><span class="no">06</span><b>记录 History</b>月历热图（4 档强度）+ 本月/连续/里程汇总 + 记录列表；点记录进入详情看曲线。</div>
+</figure>
+
+<!-- ============ 07 我的 ============ -->
+<figure class="device-wrap">
+<div class="device"><div class="screen">
+  <div class="status">
+    <span>9:41</span><div class="island"></div>
+    <span class="sicons">
+      <svg width="17" height="11" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".6" fill="currentColor"/><rect x="5" y="6" width="3" height="6" rx=".6" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".6" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".6" fill="currentColor"/></svg>
+      <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.2 9.2 0 0 1 13 0"/><path d="M4 6.8a5.6 5.6 0 0 1 8 0"/><circle cx="8" cy="10.2" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 26 12"><rect x=".8" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="2.6" y="2.8" width="16" height="6.4" rx="1.6" fill="currentColor"/><rect x="23" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+  <div class="body">
+    <div class="head-row">
+      <div class="h1">我的</div>
+      <div class="icon-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></div>
+    </div>
+
+    <div class="card profile">
+      <div class="avatar">步</div>
+      <div class="plan-info"><b>健身达人</b><span>已坚持 12 天 · 累计 86.4 km</span></div>
+      <span class="pill green">Lv.3</span>
+    </div>
+
+    <div class="field-label">目标</div>
+    <div class="card list">
+      <div class="li"><span>每日步数目标</span><b class="num">8,000 步 ›</b></div>
+      <div class="li"><span>每日活动时长</span><b class="num">30 分钟 ›</b></div>
+      <div class="li"><span>身高</span><b class="num">175 cm ›</b></div>
+      <div class="li"><span>体重</span><b class="num">68 kg ›</b></div>
+    </div>
+
+    <div class="field-label">提醒</div>
+    <div class="card list">
+      <div class="li"><span>每日锻炼提醒</span><div class="switch on"></div></div>
+      <div class="li"><span>提醒时间</span><b class="num">19:00 ›</b></div>
+      <div class="li"><span>提醒文案</span><b>该锻炼啦 ›</b></div>
+      <div class="li"><span>通知权限</span><b class="ok">已开启</b></div>
+    </div>
+
+    <div class="card list">
+      <div class="li"><span>徽章墙</span><b>4 枚 ›</b></div>
+      <div class="li"><span>导出数据（CSV）</span><b>›</b></div>
+      <div class="li"><span>关于步迹</span><b>v1.0 ›</b></div>
+    </div>
+  </div>
+  <nav class="tabbar">
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10.2V20h12v-9.8"/></svg><span>今日</span></div>
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>计划</span></div>
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V12M10.5 20V6M16 20v-9M21 20H3"/></svg><span>记录</span></div>
+    <div class="tab active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c0-4 3.4-6 7.5-6s7.5 2 7.5 6"/></svg><span>我的</span></div>
+  </nav>
+</div></div>
+<div class="caption"><span class="no">07</span><b>我的 Settings</b>目标（步数 / 时长 / 身高 / 体重）、提醒开关与时间、单位与导出、通知权限状态。</div>
+</figure>
+
+<!-- ============ 08 今日 浅色 ============ -->
+<figure class="device-wrap">
+<div class="device"><div class="screen light">
+  <div class="status">
+    <span>9:41</span><div class="island"></div>
+    <span class="sicons">
+      <svg width="17" height="11" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".6" fill="currentColor"/><rect x="5" y="6" width="3" height="6" rx=".6" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".6" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".6" fill="currentColor"/></svg>
+      <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a9.2 9.2 0 0 1 13 0"/><path d="M4 6.8a5.6 5.6 0 0 1 8 0"/><circle cx="8" cy="10.2" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 26 12"><rect x=".8" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="2.6" y="2.8" width="16" height="6.4" rx="1.6" fill="currentColor"/><rect x="23" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+  <div class="body">
+    <div class="head-row">
+      <div>
+        <div class="eyebrow">12月16日 · 周三</div>
+        <div class="h1">今天也要动起来</div>
+      </div>
+      <div class="icon-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
+        <i class="dot"></i>
+      </div>
+    </div>
+
+    <div class="card ring-card">
+      <div class="ring-wrap">
+        <svg width="188" height="188" viewBox="0 0 200 200">
+          <defs><linearGradient id="ring-grad-light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3CE38B"/><stop offset="1" stop-color="#2BB3FF"/></linearGradient></defs>
+          <circle cx="100" cy="100" r="86" fill="none" stroke="var(--track)" stroke-width="14"/>
+          <circle cx="100" cy="100" r="86" fill="none" stroke="url(#ring-grad-light)" stroke-width="14" stroke-linecap="round" stroke-dasharray="540.4" stroke-dashoffset="118.9" transform="rotate(-90 100 100)"/>
+        </svg>
+        <div class="ring-center">
+          <div class="num ring-num">6,482</div>
+          <div class="micro">步 · 目标 8,000</div>
+        </div>
+      </div>
+      <div class="ring-stats">
+        <div><b class="num">4.62</b><span>km 距离</span></div>
+        <div><b class="num">42</b><span>min 时长</span></div>
+        <div><b class="num">268</b><span>kcal 消耗</span></div>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <button class="btn primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+        开始锻炼
+      </button>
+      <button class="btn ghost">快速打卡</button>
+    </div>
+
+    <div class="card streak-card">
+      <div class="streak-top">
+        <div class="streak-title"><span class="flame">🔥</span> 连续打卡 <b class="num">12</b> 天</div>
+        <span class="pill green">本周 4/5</span>
+      </div>
+      <div class="week-dots">
+        <div class="wd done"><i>✓</i><span>一</span></div>
+        <div class="wd done"><i>✓</i><span>二</span></div>
+        <div class="wd today"><i>今</i><span>三</span></div>
+        <div class="wd planned"><i>●</i><span>四</span></div>
+        <div class="wd planned"><i>●</i><span>五</span></div>
+        <div class="wd planned"><i>●</i><span>六</span></div>
+        <div class="wd rest"><i></i><span>日</span></div>
+      </div>
+    </div>
+
+    <div class="card plan-card">
+      <div class="plan-head"><span>今日计划</span><span class="link">编辑</span></div>
+      <div class="plan-row">
+        <div class="type-icon orange">🏃</div>
+        <div class="plan-info"><b>慢跑 30 分钟</b><span>达标自动打卡 · 19:00 提醒</span></div>
+        <button class="mini-btn">去开练</button>
+      </div>
+    </div>
+  </div>
+  <nav class="tabbar">
+    <div class="tab active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10.2V20h12v-9.8"/></svg><span>今日</span></div>
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>计划</span></div>
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V12M10.5 20V6M16 20v-9M21 20H3"/></svg><span>记录</span></div>
+    <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c0-4 3.4-6 7.5-6s7.5 2 7.5 6"/></svg><span>我的</span></div>
+  </nav>
+</div></div>
+<div class="caption"><span class="no">08</span><b>今日 Today（浅色主题参考）</b>同一布局切换浅色 tokens；全部页面随系统深浅色自动适配。</div>
+</figure>
+
+</div>
+
+<div class="foot">步迹 StepMark · UI 设计稿 v1 · 待拍板 · 拍板后进入工程与 GitHub Actions 构建</div>
+</div>
+</body>
+</html>
