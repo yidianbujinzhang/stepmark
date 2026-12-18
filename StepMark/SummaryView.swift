@@ -4,6 +4,7 @@ struct SummaryView: View {
     @EnvironmentObject var store: AppStore
     let session: WorkoutSession
     var onDone: () -> Void
+    @State private var showShare = false
 
     private var subtitle: String {
         var text = "\(session.type.title) · \(Fmt.durationCN(session.duration))"
@@ -78,7 +79,9 @@ struct SummaryView: View {
                     }
 
                     HStack(spacing: 10) {
-                        ShareLink(item: shareText) {
+                        Button {
+                            showShare = true
+                        } label: {
                             Text("分享")
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundStyle(Color.textPrimary)
@@ -89,6 +92,7 @@ struct SummaryView: View {
                                         .strokeBorder(Color.hairline, lineWidth: 1)
                                 )
                         }
+                        .buttonStyle(.plain)
                         Button("完成") { onDone() }
                             .buttonStyle(PrimaryButtonStyle())
                     }
@@ -98,6 +102,9 @@ struct SummaryView: View {
                 .padding(.top, 12)
                 .padding(.bottom, 24)
             }
+        }
+        .sheet(isPresented: $showShare) {
+            ShareCardSheet(session: session)
         }
     }
 

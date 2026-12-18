@@ -289,6 +289,7 @@ struct HistoryView: View {
                     .minimumScaleFactor(0.75)
             }
             Spacer(minLength: 0)
+            TrackThumbnailView(track: s.track, size: 48)
             Image(systemName: "chevron.right")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Color.textMuted)
@@ -310,6 +311,7 @@ struct SessionDetailView: View {
     let session: WorkoutSession
 
     @State private var confirmDelete = false
+    @State private var showShare = false
 
     private let columns: [GridItem] = [
         GridItem(.flexible(), spacing: 10),
@@ -345,6 +347,8 @@ struct SessionDetailView: View {
                             }
                         }
 
+                        TrackMapCard(track: session.track, height: 200)
+
                         LazyVGrid(columns: columns, spacing: 10) {
                             MetricCard(title: "步数", value: "\(session.steps)")
                             MetricCard(title: "距离", value: Fmt.km(session.distanceMeters), unit: "km")
@@ -353,6 +357,17 @@ struct SessionDetailView: View {
                             MetricCard(title: "消耗", value: "\(Int(session.calories))", unit: "kcal")
                             MetricCard(title: "加练奖励", value: "+\(session.bonusEnergy)", unit: "能量")
                         }
+
+                        Button {
+                            showShare = true
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "square.and.arrow.up")
+                                    .font(.system(size: 13, weight: .bold))
+                                Text("生成分享图")
+                            }
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
 
                         if hasChartData {
                             chartCard(
@@ -405,6 +420,9 @@ struct SessionDetailView: View {
                 Button("取消", role: .cancel) {}
             } message: {
                 Text("删除后无法恢复")
+            }
+            .sheet(isPresented: $showShare) {
+                ShareCardSheet(session: session)
             }
         }
     }

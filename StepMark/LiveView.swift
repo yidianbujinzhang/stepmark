@@ -45,23 +45,29 @@ struct LiveView: View {
 
             VStack(spacing: 10) {
                 topBar
-                timerBlock
-                if engine.isPaused {
-                    Pill(text: "已暂停", tint: .warn)
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 10) {
+                        timerBlock
+                        if engine.isPaused {
+                            Pill(text: "已暂停", tint: .warn)
+                        }
+                        ringBlock
+                        TrackMapCard(track: engine.track, height: 170, placeholderText: "等待定位…")
+                        if engine.reachedTarget {
+                            achieveBanner
+                        }
+                        sparkRow
+                        if engine.reachedTarget {
+                            rewardCard
+                        }
+                        miniStats
+                        if let tip = currentTip {
+                            tipView(tip)
+                        }
+                    }
+                    .padding(.top, 2)
+                    .padding(.bottom, 4)
                 }
-                ringBlock
-                if engine.reachedTarget {
-                    achieveBanner
-                }
-                sparkRow
-                if engine.reachedTarget {
-                    rewardCard
-                }
-                miniStats
-                if let tip = currentTip {
-                    tipView(tip)
-                }
-                Spacer(minLength: 0)
                 controls
             }
             .padding(.horizontal, 18)
@@ -351,6 +357,9 @@ struct LiveView: View {
     // MARK: - 提示
 
     private var currentTip: String? {
+        if engine.locationDenied {
+            return "未授权定位，轨迹地图不可用；可在系统设置开启"
+        }
         if engine.motionDenied {
             return "未授权“运动与健身”，仅计时中；到系统设置开启后可计步"
         }
@@ -375,7 +384,7 @@ struct LiveView: View {
                 .foregroundStyle(Color.warn)
                 .lineLimit(2)
             Spacer(minLength: 0)
-            if engine.motionDenied {
+            if engine.motionDenied || engine.locationDenied {
                 Button("去设置") { openSettings() }
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Color.brand)

@@ -1,8 +1,9 @@
 import Foundation
 import CoreMotion
+import CoreLocation
 import UIKit
 
-final class LiveSessionEngine: ObservableObject {
+final class LiveSessionEngine: NSObject, ObservableObject {
     // 实时指标
     @Published var isRunning = false
     @Published var isPaused = false
@@ -22,6 +23,8 @@ final class LiveSessionEngine: ObservableObject {
     @Published var activePlan: PlanItem?
     @Published var bonusTiersToday: Int = 0
     @Published var bonusToast: Int?
+    @Published var track: [TrackPoint] = []
+    @Published var locationDenied = false
 
     // 状态
     @Published var finishedSession: WorkoutSession?
@@ -30,6 +33,7 @@ final class LiveSessionEngine: ObservableObject {
 
     private let store: AppStore
     private let pedometer = CMPedometer()
+    private let locationManager = CLLocationManager()
     private var timer: Timer?
 
     private var sessionID = UUID()
@@ -53,6 +57,12 @@ final class LiveSessionEngine: ObservableObject {
 
     init(store: AppStore) {
         self.store = store
+        super.init()
+        locationManager.delegate = self
+        locationManager.desiredAccuracy = kCLLocationAccuracyBest
+        locationManager.distanceFilter = 3
+        locationManager.activityType = .fitness
+        locationManager.allowsBackgroundLocationUpdates = false
     }
 
     // MARK: - 计算属性
@@ -158,6 +168,8 @@ final class LiveSessionEngine: ObservableObject {
         sessionBonusEnergy = 0
         reachedAt = nil
         baseDailySteps = 0
+        track = []
+        locationDenied = false
 
         motionAvailable = CMPedometer.isStepCountingAvailable()
         motionDenied = CMPedometer.authorizationStatus() == .denied
@@ -169,6 +181,7 @@ final class LiveSessionEngine: ObservableObject {
 
         isRunning = true
         startPedometer(from: sessionStart)
+        startLocationUpdates()
 
         let t = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.tick()
@@ -183,6 +196,7 @@ final class LiveSessionEngine: ObservableObject {
         guard isRunning, !isPaused else { return }
         isPaused = true
         pedometer.stopUpdates()
+        locationManager.stopUpdatingLocation()
         offsetSteps = steps
         offsetDistance = distanceMeters
         samples.removeAll()
@@ -193,6 +207,7 @@ final class LiveSessionEngine: ObservableObject {
         guard isRunning, isPaused else { return }
         isPaused = false
         startPedometer(from: Date())
+        startLocationUpdates()
     }
 
     /// 结束并写入记录（调用方需保证 elapsed >= 30）
@@ -203,6 +218,7 @@ final class LiveSessionEngine: ObservableObject {
         timer?.invalidate()
         timer = nil
         pedometer.stopUpdates()
+        locationManager.stopUpdatingLocation()
         UIApplication.shared.isIdleTimerDisabled = false
 
         let avgStride = steps > 0 ? distanceMeters / Double(steps) * 100 : 0
@@ -228,7 +244,8 @@ final class LiveSessionEngine: ObservableObject {
             bonusTiersEarned: sessionBonusTiers,
             bonusEnergy: sessionBonusEnergy,
             unlockedBadges: [],
-            samples: sessionSamples
+            samples: sessionSamples,
+            track: track.count >= 2 ? track : nil
         )
         finishedSession = store.recordSession(session)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -241,6 +258,7 @@ final class LiveSessionEngine: ObservableObject {
         timer?.invalidate()
         timer = nil
         pedometer.stopUpdates()
+        locationManager.stopUpdatingLocation()
         UIApplication.shared.isIdleTimerDisabled = false
         finishedSession = nil
     }
@@ -258,7 +276,23 @@ final class LiveSessionEngine: ObservableObject {
         sessionBonusEnergy = 0
         bonusTiersToday = store.bonusTiersUsedToday()
         bonusToast = nil
+        track = []
+        locationDenied = false
         UIApplication.shared.isIdleTimerDisabled = false
+    }
+
+    // MARK: - 定位 / 轨迹
+
+    private func startLocationUpdates() {
+        switch locationManager.authorizationStatus {
+        case .notDetermined:
+            locationManager.requestWhenInUseAuthorization()
+        case .denied, .restricted:
+            locationDenied = true
+        default:
+            locationDenied = false
+            locationManager.startUpdatingLocation()
+        }
     }
 
     // MARK: - 目标
@@ -431,6 +465,37 @@ final class LiveSessionEngine: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { [weak self] in
             guard let self, self.toastStamp == stamp else { return }
             self.bonusToast = nil
+        }
+    }
+}
+
+// MARK: - CLLocationManagerDelegate
+
+extension LiveSessionEngine: CLLocationManagerDelegate {
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let status = manager.authorizationStatus
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.locationDenied = (status == .denied || status == .restricted)
+            if self.isRunning, !self.isPaused,
+               status == .authorizedWhenInUse || status == .authorizedAlways {
+                manager.startUpdatingLocation()
+            }
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.isRunning, !self.isPaused else { return }
+            for loc in locations {
+                guard loc.horizontalAccuracy >= 0, loc.horizontalAccuracy <= 50 else { continue }
+                let point = TrackPoint(t: self.elapsed, lat: loc.coordinate.latitude, lon: loc.coordinate.longitude)
+                if let last = self.track.last {
+                    let lastLoc = CLLocation(latitude: last.lat, longitude: last.lon)
+                    if loc.distance(from: lastLoc) < 3 { continue }
+                }
+                self.track.append(point)
+            }
         }
     }
 }

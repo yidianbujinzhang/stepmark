@@ -16,6 +16,8 @@ StepMark/
 │   ├── StepMarkApp.swift           # 入口
 │   ├── Version.swift               # 从 Bundle 实时读取版本号
 │   ├── SigningClock.swift          # 7 天签名倒计时 + 到期前 1 天提醒 + 我的页卡片
+│   ├── TrackMapView.swift          # 跑步地图（起点/终点/轨迹线）+ 轨迹缩略图
+│   ├── ShareCard.swift             # 分享卡片（地图快照 + ImageRenderer 导出 PNG）
 │   ├── Models.swift                # 数据模型 + RewardRules / BadgeID
 │   ├── Theme.swift                 # 配色、格式化
 │   ├── Components.swift            # 卡片、进度环、Sparkline 等组件
@@ -158,6 +160,18 @@ zip -qry StepMark-unsigned.ipa Payload
 - **到期前 1 天自动提醒**：本地通知「步迹签名明天到期」（`stepmark.sign.expiry`），
   只在已授权通知时挂，不主动弹权限框；可在卡片里开关「到期前 1 天提醒我」
 - 通知与每日/计划提醒用不同标识，重建提醒时不会互相清掉
+
+### 跑步地图、轨迹与分享成图
+
+- **运动中地图**：CoreLocation 实时记录轨迹（精度 ≤ 50m、移动 ≥ 3m 才采一点），
+  运动中页用 MKMapView 显示轨迹线 + 「起 / 终」标记，自动缩放到完整轨迹范围
+- **记录地图**：记录列表每行带 Canvas 绘制的轨迹缩略图；记录详情页显示完整地图（起点 / 终点 / 轨迹线）
+- **分享成图**：结算页「分享」和记录详情「生成分享图」打开分享界面，用 ImageRenderer 导出
+  390×560 @3x（1170×1680）PNG 卡片：日期、运动类型、距离、地图快照（起点/终点标记）、配速/步数/步幅/步频/消耗/加练奖励
+- 地图快照用 MKMapSnapshotter 生成；没有轨迹（老记录 / 未授权定位）时卡片用占位图，不影响分享
+- 需要系统定位权限：`NSLocationWhenInUseUsageDescription`（首次开始运动时申请）；
+  未授权时计时/计步照常，只是没有轨迹和地图，运动中提示条可跳系统设置
+- 轨迹存进 `WorkoutSession.track`（`TrackPoint { t, lat, lon }`），旧记录没有该字段也能正常解码
 
 ## 可调参数
 

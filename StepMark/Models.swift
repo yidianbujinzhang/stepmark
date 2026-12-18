@@ -145,6 +145,13 @@ struct SessionSample: Codable, Hashable {
     var cadence: Double?
 }
 
+/// 轨迹点（时间秒 + 经纬度）
+struct TrackPoint: Codable, Hashable {
+    var t: Double
+    var lat: Double
+    var lon: Double
+}
+
 enum CheckInKind: String, Codable {
     case autoPlan, autoDailyGoal, manual
 }
@@ -167,6 +174,7 @@ struct WorkoutSession: Codable, Identifiable {
     var bonusEnergy: Int = 0
     var unlockedBadges: [String] = []
     var samples: [SessionSample] = []
+    var track: [TrackPoint]? = nil
 }
 
 // MARK: - 打卡 / 能量
