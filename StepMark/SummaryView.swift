@@ -79,7 +79,7 @@ struct SummaryView: View {
                         badgeRow
                     }
 
-                    RelaxEntryCard(subtitle: "跟练视频 · 拉伸放松一下") { showRelax = true }
+                    RelaxEntryCard(subtitle: "图文讲解 · 拉伸放松一下") { showRelax = true }
 
                     HStack(spacing: 10) {
                         Button {

@@ -1,46 +1,23 @@
 import SwiftUI
-import AVFoundation
 import UIKit
 
-// MARK: - 跟练会话模型
+// MARK: - 跟练会话模型（纯计时，无视频）
 
 final class RelaxSessionModel: ObservableObject {
     let course: RelaxCourse
-    let player: AVPlayer?
 
     @Published private(set) var elapsed: Double = 0
     @Published private(set) var isPlaying = false
     @Published private(set) var isFinished = false
 
     private var timer: Timer?
-    private var loopObserver: NSObjectProtocol?
 
     init(course: RelaxCourse) {
         self.course = course
-        var made: AVPlayer?
-        if let url = Bundle.main.url(forResource: course.fileName, withExtension: "mp4") {
-            let item = AVPlayerItem(url: url)
-            let p = AVPlayer(playerItem: item)
-            p.isMuted = true
-            p.actionAtItemEnd = .none
-            made = p
-            self.loopObserver = NotificationCenter.default.addObserver(
-                forName: .AVPlayerItemDidPlayToEndTime,
-                object: item,
-                queue: .main
-            ) { [weak p] _ in
-                p?.seek(to: .zero)
-                p?.play()
-            }
-        }
-        self.player = made
     }
 
     deinit {
         timer?.invalidate()
-        if let loopObserver {
-            NotificationCenter.default.removeObserver(loopObserver)
-        }
     }
 
     // MARK: 计算属性
@@ -74,6 +51,11 @@ final class RelaxSessionModel: ObservableObject {
         return max(0, end - elapsed)
     }
 
+    var stepProgress: Double {
+        guard let step = currentStep, step.seconds > 0 else { return 0 }
+        return max(0, min(1, 1 - stepRemaining / Double(step.seconds)))
+    }
+
     func startTime(of index: Int) -> Double {
         course.steps.prefix(max(0, index)).reduce(0) { $0 + Double($1.seconds) }
     }
@@ -81,8 +63,7 @@ final class RelaxSessionModel: ObservableObject {
     // MARK: 控制
 
     func play() {
-        guard player != nil, !isFinished else { return }
-        player?.play()
+        guard !isFinished else { return }
         isPlaying = true
         startTimer()
         UIApplication.shared.isIdleTimerDisabled = true
@@ -93,7 +74,6 @@ final class RelaxSessionModel: ObservableObject {
     }
 
     func pause() {
-        player?.pause()
         isPlaying = false
         timer?.invalidate()
         timer = nil
@@ -107,7 +87,6 @@ final class RelaxSessionModel: ObservableObject {
     func restart() {
         elapsed = 0
         isFinished = false
-        player?.seek(to: .zero)
         play()
     }
 
@@ -116,7 +95,6 @@ final class RelaxSessionModel: ObservableObject {
         timer = nil
         isPlaying = false
         isFinished = true
-        player?.pause()
         UIApplication.shared.isIdleTimerDisabled = false
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
@@ -167,40 +145,10 @@ final class RelaxSessionModel: ObservableObject {
     }
 }
 
-// MARK: - 视频层
-
-final class RelaxPlayerContainer: UIView {
-    override class var layerClass: AnyClass {
-        AVPlayerLayer.self
-    }
-
-    var playerLayer: AVPlayerLayer {
-        layer as! AVPlayerLayer
-    }
-}
-
-struct RelaxVideoView: UIViewRepresentable {
-    var player: AVPlayer?
-
-    func makeUIView(context: Context) -> RelaxPlayerContainer {
-        let view = RelaxPlayerContainer()
-        view.backgroundColor = .black
-        view.playerLayer.videoGravity = .resizeAspectFill
-        view.playerLayer.player = player
-        return view
-    }
-
-    func updateUIView(_ uiView: RelaxPlayerContainer, context: Context) {
-        if uiView.playerLayer.player !== player {
-            uiView.playerLayer.player = player
-        }
-    }
-}
-
 // MARK: - 入口卡片
 
 struct RelaxEntryCard: View {
-    var subtitle: String = "跟练视频 · 缓解肌肉紧张"
+    var subtitle: String = "图文讲解 · 跟练计时"
     var onTap: () -> Void
 
     var body: some View {
@@ -272,7 +220,7 @@ struct RelaxHomeView: View {
                 Text("放松拉伸")
                     .font(.system(size: 24, weight: .bold))
                     .foregroundStyle(Color.textPrimary)
-                Text("跟练视频 · 选一个开始，跟着做就行")
+                Text("图文讲解 · 选一个开始，照着做就行")
                     .font(.system(size: 12))
                     .foregroundStyle(Color.textMuted)
             }
@@ -322,7 +270,7 @@ struct RelaxHomeView: View {
     }
 }
 
-// MARK: - 跟练播放页
+// MARK: - 图文讲解跟练页
 
 struct RelaxPlayerView: View {
     @StateObject private var model: RelaxSessionModel
@@ -339,8 +287,8 @@ struct RelaxPlayerView: View {
                 header
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 10) {
-                        videoArea
                         stepCard
+                        tipsCard
                         progressArea
                         stepsList
                         Text("动作放慢、保持呼吸；出现疼痛请立即停止。")
@@ -355,6 +303,11 @@ struct RelaxPlayerView: View {
             .padding(.horizontal, 18)
             .padding(.top, 6)
             .padding(.bottom, 12)
+
+            if model.isFinished {
+                Color.black.opacity(0.55).ignoresSafeArea()
+                finishCard
+            }
         }
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
@@ -394,104 +347,65 @@ struct RelaxPlayerView: View {
         }
     }
 
-    private var videoArea: some View {
-        ZStack {
-            RelaxVideoView(player: model.player)
-                .frame(height: 220)
-                .frame(maxWidth: .infinity)
-                .background(Color.black)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .strokeBorder(Color.hairline, lineWidth: 1)
-                )
-
-            if model.isFinished {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(Color.black.opacity(0.62))
-                VStack(spacing: 8) {
-                    ZStack {
-                        Circle()
-                            .fill(Color.brand)
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundStyle(Color.ink)
-                    }
-                    Text("放松完成")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundStyle(Color.textPrimary)
-                    Text("肌肉放松好了，辛苦啦")
-                        .font(.system(size: 11))
+    private var stepCard: some View {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("第 \(model.currentStepIndex + 1) / \(model.course.steps.count) 个动作")
+                        .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(Color.textMuted)
-                    HStack(spacing: 8) {
-                        Button {
-                            model.restart()
-                        } label: {
-                            Text("再来一遍")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(Color.brand)
-                                .padding(.horizontal, 12)
-                                .frame(height: 32)
-                                .background(Capsule().fill(Color.brand.opacity(0.16)))
-                        }
-                        .buttonStyle(.plain)
+                    Spacer()
+                    Text("剩 \(Int(ceil(model.stepRemaining))) 秒")
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.brand)
+                        .monospacedDigit()
+                }
 
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text("返回")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(Color.textPrimary)
-                                .padding(.horizontal, 12)
-                                .frame(height: 32)
-                                .background(Capsule().fill(Color.surface2))
-                        }
-                        .buttonStyle(.plain)
+                if let step = model.currentStep {
+                    Text(step.title)
+                        .font(.system(size: 22, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.textPrimary)
+                    Text(step.detail)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Color.textPrimary.opacity(0.86))
+                        .lineSpacing(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.primary.opacity(0.10))
+                        Capsule()
+                            .fill(Color.brand)
+                            .frame(width: max(4, geo.size.width * CGFloat(model.stepProgress)))
                     }
                 }
-            } else if !model.isPlaying {
-                Button {
-                    model.play()
-                } label: {
-                    ZStack {
-                        Circle()
-                            .fill(Color.black.opacity(0.45))
-                            .frame(width: 64, height: 64)
-                        Image(systemName: "play.fill")
-                            .font(.system(size: 24, weight: .bold))
-                            .foregroundStyle(Color.textPrimary)
-                    }
-                }
-                .buttonStyle(.plain)
+                .frame(height: 5)
+
+                Text(model.isPlaying ? "照着讲解做，计时结束自动进入下一个动作" : "已暂停 · 点下方继续")
+                    .font(.system(size: 10))
+                    .foregroundStyle(Color.textMuted)
             }
         }
     }
 
-    private var stepCard: some View {
+    private var tipsCard: some View {
         Card(padding: 12) {
             VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text("当前动作")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(Color.textMuted)
-                    Text("\(model.currentStepIndex + 1)/\(model.course.steps.count)")
-                        .font(.system(size: 10))
-                        .foregroundStyle(Color.textMuted)
-                    Spacer()
-                    Text("剩 \(Int(ceil(model.stepRemaining))) 秒")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Color.brand)
-                        .monospacedDigit()
-                }
-                if let step = model.currentStep {
-                    Text(step.title)
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color.textPrimary)
-                    Text(step.detail)
-                        .font(.system(size: 11))
-                        .foregroundStyle(Color.textMuted)
-                        .fixedSize(horizontal: false, vertical: true)
+                Text("放松小贴士")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Color.textMuted)
+                ForEach(model.course.tips, id: \.self) { tip in
+                    HStack(alignment: .top, spacing: 6) {
+                        Circle()
+                            .fill(Color.brand)
+                            .frame(width: 5, height: 5)
+                            .padding(.top, 5)
+                        Text(tip)
+                            .font(.system(size: 12))
+                            .foregroundStyle(Color.textPrimary.opacity(0.9))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
         }
@@ -614,5 +528,57 @@ struct RelaxPlayerView: View {
             }
             .buttonStyle(.plain)
         }
+    }
+
+    private var finishCard: some View {
+        VStack(spacing: 10) {
+            ZStack {
+                Circle()
+                    .fill(Color.brand)
+                    .frame(width: 52, height: 52)
+                Image(systemName: "checkmark")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(Color.ink)
+            }
+            Text("放松完成")
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(Color.textPrimary)
+            Text("照着讲解做完了，辛苦啦")
+                .font(.system(size: 12))
+                .foregroundStyle(Color.textMuted)
+            HStack(spacing: 10) {
+                Button {
+                    model.restart()
+                } label: {
+                    Text("再来一遍")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.brand)
+                        .padding(.horizontal, 16)
+                        .frame(height: 36)
+                        .background(Capsule().fill(Color.brand.opacity(0.16)))
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    model.pause()
+                    dismiss()
+                } label: {
+                    Text("返回")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.textPrimary)
+                        .padding(.horizontal, 16)
+                        .frame(height: 36)
+                        .background(Capsule().fill(Color.surface2))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(22)
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.surface))
+        .overlay(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .strokeBorder(Color.hairline, lineWidth: 1)
+        )
+        .padding(.horizontal, 30)
     }
 }

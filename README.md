@@ -19,8 +19,7 @@ StepMark/
 │   ├── TrackMapView.swift          # 跑步地图（起点/终点/轨迹线）+ 轨迹缩略图
 │   ├── ShareCard.swift             # 分享卡片（地图快照 + ImageRenderer 导出 PNG）
 │   ├── RelaxLibrary.swift          # 放松拉伸课程与步骤
-│   ├── RelaxViews.swift            # 放松拉伸列表 + 跟练播放器（AVPlayer）
-│   ├── Resources/relax_*.mp4       # 内置跟练视频（Mixkit Free License）
+│   ├── RelaxViews.swift            # 放松拉伸列表 + 图文讲解跟练页（计时器）
 │   ├── Models.swift                # 数据模型 + RewardRules / BadgeID
 │   ├── Theme.swift                 # 配色、格式化
 │   ├── Components.swift            # 卡片、进度环、Sparkline 等组件
@@ -176,14 +175,13 @@ zip -qry StepMark-unsigned.ipa Payload
   未授权时计时/计步照常，只是没有轨迹和地图，运动中提示条可跳系统设置
 - 轨迹存进 `WorkoutSession.track`（`TrackPoint { t, lat, lon }`），旧记录没有该字段也能正常解码
 
-### 放松拉伸跟练视频
+### 放松拉伸图文讲解
 
-- 入口：今日页底部「放松拉伸」卡片；结算页「跟练放松视频」卡片
-- 4 段内置视频（离线，打包在 ipa 内）：颈肩放松 / 全身拉伸 / 跑后放松 / 呼吸收尾
-- 每段 3 个动作步骤：视频静音循环播放，自动倒计时切换当前动作，显示动作要点、总进度、
-  步骤列表（可点击跳转）、暂停 / 上一个 / 下一个；跟练时保持屏幕常亮
+- 入口：今日页底部「放松拉伸」卡片；结算页「放松讲解」卡片
+- 4 组放松课程：颈肩放松 / 全身拉伸 / 跑后放松 / 呼吸收尾（不再内置视频，安装包更小）
+- 每个动作有文字讲解（怎么做、呼吸、注意什么）+ 倒计时，自动切换下一个动作；
+  显示课程小贴士、总进度、步骤列表（可点击跳转）、暂停 / 上一个 / 下一个；跟练时保持屏幕常亮
 - 完成后显示「放松完成」遮罩，可再来一遍
-- 素材来源：Mixkit Free License（视频 5065 / 553 / 5064 / 4943），已内置，无需联网
 - 仅供放松引导，不构成医疗建议；出现疼痛请立即停止
 
 ## 可调参数
