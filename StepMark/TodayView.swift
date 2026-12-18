@@ -14,6 +14,7 @@ struct TodayView: View {
     @State private var showQuickCheckIn = false
     @State private var showNewPlan = false
     @State private var showReminder = false
+    @State private var showRelax = false
 
     // MARK: - 数据
 
@@ -104,6 +105,7 @@ struct TodayView: View {
                     ctaRow
                     streakCard
                     planSection
+                    RelaxEntryCard { showRelax = true }
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 8)
@@ -119,6 +121,9 @@ struct TodayView: View {
         }
         .sheet(isPresented: $showReminder) {
             ReminderQuickSheet().environmentObject(store)
+        }
+        .sheet(isPresented: $showRelax) {
+            RelaxHomeView()
         }
     }
 

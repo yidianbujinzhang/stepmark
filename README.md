@@ -18,6 +18,9 @@ StepMark/
 │   ├── SigningClock.swift          # 7 天签名倒计时 + 到期前 1 天提醒 + 我的页卡片
 │   ├── TrackMapView.swift          # 跑步地图（起点/终点/轨迹线）+ 轨迹缩略图
 │   ├── ShareCard.swift             # 分享卡片（地图快照 + ImageRenderer 导出 PNG）
+│   ├── RelaxLibrary.swift          # 放松拉伸课程与步骤
+│   ├── RelaxViews.swift            # 放松拉伸列表 + 跟练播放器（AVPlayer）
+│   ├── Resources/relax_*.mp4       # 内置跟练视频（Mixkit Free License）
 │   ├── Models.swift                # 数据模型 + RewardRules / BadgeID
 │   ├── Theme.swift                 # 配色、格式化
 │   ├── Components.swift            # 卡片、进度环、Sparkline 等组件
@@ -172,6 +175,16 @@ zip -qry StepMark-unsigned.ipa Payload
 - 需要系统定位权限：`NSLocationWhenInUseUsageDescription`（首次开始运动时申请）；
   未授权时计时/计步照常，只是没有轨迹和地图，运动中提示条可跳系统设置
 - 轨迹存进 `WorkoutSession.track`（`TrackPoint { t, lat, lon }`），旧记录没有该字段也能正常解码
+
+### 放松拉伸跟练视频
+
+- 入口：今日页底部「放松拉伸」卡片；结算页「跟练放松视频」卡片
+- 4 段内置视频（离线，打包在 ipa 内）：颈肩放松 / 全身拉伸 / 跑后放松 / 呼吸收尾
+- 每段 3 个动作步骤：视频静音循环播放，自动倒计时切换当前动作，显示动作要点、总进度、
+  步骤列表（可点击跳转）、暂停 / 上一个 / 下一个；跟练时保持屏幕常亮
+- 完成后显示「放松完成」遮罩，可再来一遍
+- 素材来源：Mixkit Free License（视频 5065 / 553 / 5064 / 4943），已内置，无需联网
+- 仅供放松引导，不构成医疗建议；出现疼痛请立即停止
 
 ## 可调参数
 

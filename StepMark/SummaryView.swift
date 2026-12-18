@@ -5,6 +5,7 @@ struct SummaryView: View {
     let session: WorkoutSession
     var onDone: () -> Void
     @State private var showShare = false
+    @State private var showRelax = false
 
     private var subtitle: String {
         var text = "\(session.type.title) · \(Fmt.durationCN(session.duration))"
@@ -78,6 +79,8 @@ struct SummaryView: View {
                         badgeRow
                     }
 
+                    RelaxEntryCard(subtitle: "跟练视频 · 拉伸放松一下") { showRelax = true }
+
                     HStack(spacing: 10) {
                         Button {
                             showShare = true
@@ -105,6 +108,9 @@ struct SummaryView: View {
         }
         .sheet(isPresented: $showShare) {
             ShareCardSheet(session: session)
+        }
+        .sheet(isPresented: $showRelax) {
+            RelaxHomeView()
         }
     }
 
